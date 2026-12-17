@@ -1,0 +1,6 @@
+# Dados com nomes, telefones e e-mails de contatos (repositório público): ficam só na máquina
+privado/
+# Arquivos gerados
+*.zip
+.env
+node_modules/

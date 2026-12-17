@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel SDR Tec2Cloud</title>
+<meta name="claude:search" content="Painel de prospecção comercial: fila de abordagens para aprovar, placar da semana, respostas recebidas, vagas mapeadas, pendências e lista de exclusões, com um chat para mudar as regras do robô. A pessoa aprova ou descarta e-mails, liga o modo automático e exporta o histórico em CSV. Visual de painel com faixa azul-escura e destaques em magenta.">
+<script type="application/json" id="claude-artifacts-manifest">{"desktop":[]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fb,#070f26);--pn:light-dark(#fff,#0e1b3d);--ink:light-dark(#0b1f4b,#e8ecf7);--mut:light-dark(#5a6683,#9aa6c4);--ln:light-dark(#dfe4ef,#1f2d55);--band:#0b1f4b;--acc:#e0115f;--ok:light-dark(#0f7a4a,#4fd89a);--warn:light-dark(#9a5b00,#ffc163)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;margin:0;line-height:1.1}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+header{background:var(--band);color:#fff;padding:22px 16px 0}
+.w{max-width:1240px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+h1{font-size:clamp(30px,4.5vw,46px)}
+.sub{color:#b9c4e3;margin-top:6px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:22px 0}
+.k{background:#13295e;border-radius:12px;padding:14px 16px}
+.k b{display:block;font:700 34px/1 "Red Hat Display",sans-serif}
+.k span{color:#b9c4e3;font-size:14px}
+.k.hot b{color:#ff6fa3}
+.k .mini{display:flex;gap:6px;margin-top:8px}
+.k .mini button{background:#22397a;color:#fff;min-height:32px;padding:0 10px;font-size:14px}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav a{color:#c9d2ec;text-decoration:none;padding:12px 14px;border-radius:10px 10px 0 0;font-weight:500;white-space:nowrap;flex:none}
+nav a.on{background:var(--bg);color:var(--ink)}
+nav a i{font-style:normal;background:var(--acc);color:#fff;border-radius:99px;padding:0 7px;font-size:13px;margin-left:6px}
+main{padding:20px 16px 60px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.bar h2{font-size:26px}
+.note{color:var(--mut);font-size:14px}
+button,.btn{font:500 15px "Red Hat Text",sans-serif;border:0;border-radius:10px;min-height:44px;padding:0 16px;cursor:pointer;background:var(--ln);color:var(--ink)}
+button.p{background:var(--acc);color:#fff}button.g{background:transparent;border:1px solid var(--ln)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,select,textarea{font:16px "Red Hat Text",sans-serif;color:var(--ink);background:var(--pn);border:1px solid var(--ln);border-radius:8px;padding:9px 10px;width:100%}
+textarea{min-height:150px;resize:vertical}
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:16px;margin-bottom:12px}
+.card h3{font-size:19px}
+.meta{color:var(--mut);font-size:14px;margin:4px 0 10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.tag{display:inline-block;font-size:13px;border-radius:99px;padding:2px 10px;background:var(--ln);color:var(--ink);font-weight:500}
+.tag.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.tag.acc{background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc)}
+.tag.warn{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn)}
+.bub{background:color-mix(in srgb,var(--ok) 10%,var(--pn));border-radius:10px;padding:6px 10px;margin:4px 0;font-size:15px;max-width:520px}
+table{width:100%;border-collapse:collapse;background:var(--pn);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--ln);font-size:15px;vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:700}
+.sw{display:flex;align-items:center;gap:10px;background:#13295e;border-radius:12px;padding:10px 14px;color:#fff}
+.sw input{width:22px;height:22px;accent-color:var(--acc)}
+.empty{padding:40px 16px;text-align:center;color:var(--mut)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.filters>*{width:auto;flex:1 1 180px}
+.chatw{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px}
+@media(max-width:900px){.chatw{grid-template-columns:minmax(0,1fr)}}
+#chatlog{display:flex;flex-direction:column;gap:10px;max-height:60vh;overflow-y:auto;padding:4px}
+.m{max-width:88%;padding:10px 14px;border-radius:14px;white-space:pre-wrap}
+.m.u{align-self:flex-end;background:var(--band);color:#fff;border-bottom-right-radius:4px}
+.m.a{align-self:flex-start;background:var(--pn);border:1px solid var(--ln);border-bottom-left-radius:4px}
+.chg{margin-top:10px;border-top:1px solid var(--ln);padding-top:8px;font-size:15px;white-space:normal}
+.chg li{margin:6px 0}.chg pre{white-space:pre-wrap;font:14px/1.45 "Red Hat Text",sans-serif;background:color-mix(in srgb,var(--acc) 6%,transparent);padding:8px;border-radius:8px;margin:4px 0}
+.chatin{display:flex;gap:8px;margin-top:10px}.chatin textarea{min-height:52px;flex:1}
+.rule pre{white-space:pre-wrap;font:15px/1.5 "Red Hat Text",sans-serif;margin:6px 0 0}
+#msg{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--band);color:#fff;padding:12px 18px;border-radius:10px;display:none;z-index:9}
+details summary{cursor:pointer;color:var(--mut);font-size:14px;margin-top:6px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="w">
+  <div class="top">
+    <div><h1>Painel SDR Tec2Cloud</h1><div class="sub" id="last">Carregando dados…</div></div>
+    <div class="row">
+      <label class="sw"><input type="checkbox" id="autoEmail"> E-mail automático (sem aprovação)</label>
+      <label class="sw"><input type="checkbox" id="autoWa"> WhatsApp automático</label>
+      <label class="sw"><input type="checkbox" id="pausado"> Pausar robô</label>
+      <button id="inst" class="g" style="color:#fff;display:none">Instalar como app</button>
+    </div>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <nav id="nav"></nav>
+</div></header>
+<main class="w" id="view"><div class="empty">Carregando…</div></main>
+<div id="msg" role="status"></div>
+<script>
+{
+const V=[['fila','Fila para aprovar'],['regras','Regras e chat'],['respostas','Respostas'],['abordagens','Abordagens'],['vagas','Vagas'],['pendencias','Pendências'],['exclusoes','Exclusões'],['execucoes','Execuções do robô'],['exportar','Exportar CSV']];
+const S={chat:[],regras:[],cfg:{},ab:[],resp:[],vagas:[],pend:[],excl:[],exec:[],placar:{}},ready={};
+let db=null,dl=null,busy=false,ctl=null,view='fila',filt={q:'',st:''};
+const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=i=>document.getElementById(i);
+const msg=t=>{const m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(msg.t);msg.t=setTimeout(()=>m.style.display='none',3000)};
+const pad=n=>String(n).padStart(2,'0');
+const hoje=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const seg=()=>{const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const fdt=s=>{if(!s)return'';const d=new Date(s);return isNaN(d)?s:pad(d.getDate())+'/'+pad(d.getMonth()+1)+' '+pad(d.getHours())+'h'+pad(d.getMinutes())};
+const now=()=>new Date().toISOString();
+const FR={gestor:'Gestor de TI',rh:'RH',compras:'Compras de TI'};
+const SE={aguardando_aprovacao:['Aguardando aprovação','warn'],aprovado:['Aprovado, na fila do robô','acc'],enviado:['E-mail enviado','ok'],bounce:['Bounce','acc'],nao_enviar:['Descartado',''],sem_email:['Sem e-mail','']};
+const SW={pendente:['WhatsApp pendente','warn'],aprovado:['WhatsApp na fila','acc'],enviado:['WhatsApp enviado','ok'],sem_whatsapp:['Sem WhatsApp',''],sem_celular:['Sem celular',''],nao_enviar:['WhatsApp descartado','']};
+const TR={positiva:'Positiva',clt:'Contratam CLT',nao_sou:'Não é a pessoa / saiu',nao_contatar:'Não contatar',bounce:'Bounce',homologacao:'Homologação',outra:'Outra'};
+const tag=(m,k)=>m[k]?`<span class="tag ${m[k][1]}">${e(m[k][0])}</span>`:(k?`<span class="tag">${e(k)}</span>`:'');
+
+function kpis(){
+  const s=seg(),ab=S.ab,sem=x=>(x||'')>=s;
+  const em=ab.filter(a=>a.status_email==='enviado'&&sem(a.enviado_email_em)).length;
+  const wa=ab.filter(a=>a.status_wa==='enviado'&&sem(a.enviado_wa_em)).length;
+  const rs=S.resp.filter(r=>sem(r.data)).length;
+  const p=S.placar||{};
+  $('kpis').innerHTML=`
+  <div class="k hot"><b>${e(p.reunioes||0)}/${e(S.cfg.meta_reunioes||3)}</b><span>Reuniões na semana</span><div class="mini"><button data-pl="reunioes" data-d="1" aria-label="Somar reunião">+1</button><button data-pl="reunioes" data-d="-1" aria-label="Tirar reunião">−1</button></div></div>
+  <div class="k"><b>${e(p.homologacoes||0)}</b><span>Homologações iniciadas</span><div class="mini"><button data-pl="homologacoes" data-d="1" aria-label="Somar homologação">+1</button><button data-pl="homologacoes" data-d="-1" aria-label="Tirar homologação">−1</button></div></div>
+  <div class="k"><b>${em}</b><span>E-mails enviados na semana</span></div>
+  <div class="k"><b>${wa}</b><span>WhatsApps enviados na semana</span></div>
+  <div class="k"><b>${rs}</b><span>Respostas na semana</span></div>
+  <div class="k"><b>${ab.filter(a=>a.status_email==='aguardando_aprovacao').length}</b><span>Esperando sua aprovação</span></div>`;
+  const ex=S.exec[0];
+  $('last').textContent=ex?`Última execução do robô: ${fdt(ex.inicio)} · ${ex.resumo||''}`:'O robô ainda não rodou por este painel.';
+}
+function navr(){
+  const c={fila:S.ab.filter(a=>a.status_email==='aguardando_aprovacao').length,respostas:S.resp.filter(r=>r.status!=='tratada').length,pendencias:S.pend.filter(p=>p.status!=='concluida').length};
+  $('nav').innerHTML=V.map(([k,t])=>`<a href="#${k}" class="${k===view?'on':''}">${e(t)}${c[k]?`<i>${c[k]}</i>`:''}</a>`).join('');
+}
+function bubbles(a){return(a.wa_bolhas||[]).map(b=>`<div class="bub">${e(b)}</div>`).join('')}
+function vFila(){
+  const L=S.ab.filter(a=>a.status_email==='aguardando_aprovacao').sort((x,y)=>(x.empresa||'').localeCompare(y.empresa||''));
+  return `<div class="bar"><div><h2>Fila para aprovar</h2><div class="note">O robô prepara as abordagens. Você aprova e ele envia na próxima execução. ${S.cfg.email_auto?'<b>E-mail automático ligado:</b> novas abordagens saem sem passar por aqui.':''}</div></div>
+  ${L.length?`<div class="row"><button class="p" id="aprTodos">Aprovar todos (${L.length})</button></div>`:''}</div>`+
+  (L.length?L.map(a=>`<div class="card" data-id="${e(a.id)}">
+    <div class="row" style="justify-content:space-between"><h3>${e(a.nome)} · ${e(a.empresa)}</h3>${tag({},FR[a.frente]||a.frente)}</div>
+    <div class="meta">${e(a.cargo)} · ${e(a.email||'sem e-mail')} · ${e(a.celular||'sem celular')}${a.vaga?` · Vaga: ${e(a.vaga)}`:''}${/^https:\/\//.test(a.link_vaga||'')?` · <a href="${e(a.link_vaga)}" target="_blank" rel="noopener">ver vaga</a>`:''}</div>
+    <div class="grid2">
+      <div><label class="note" for="as-${e(a.id)}">Assunto</label><input id="as-${e(a.id)}" value="${e(a.assunto)}"><label class="note" for="co-${e(a.id)}">E-mail (o institucional vai anexado)</label><textarea id="co-${e(a.id)}">${e(a.corpo_email)}</textarea></div>
+      <div><div class="note">WhatsApp (Micheli)</div>${bubbles(a)||'<div class="note">Sem WhatsApp para este contato.</div>'}${a.obs?`<p class="note">${e(a.obs)}</p>`:''}</div>
+    </div>
+    <div class="row" style="margin-top:10px"><button class="p" data-apr="${e(a.id)}">Aprovar</button><button class="g" data-desc="${e(a.id)}">Descartar</button></div>
+  </div>`).join(''):`<div class="empty">Nada esperando aprovação agora. Quando o robô rodar, as novas abordagens aparecem aqui.</div>`);
+}
+function vResp(){
+  const L=[...S.resp].sort((x,y)=>((x.status==='tratada')-(y.status==='tratada'))||(y.data||'').localeCompare(x.data||''));
+  return `<div class="bar"><div><h2>Respostas</h2><div class="note">Classificadas pelo robô, com o que ele fez ou sugere. Áudios e pedidos de homologação ficam marcados para você.</div></div></div>`+
+  (L.length?L.map(r=>`<div class="card"><div class="row" style="justify-content:space-between"><h3>${e(r.nome)} · ${e(r.empresa)}</h3><div class="row">${tag({},TR[r.tipo]||r.tipo)}${r.status==='tratada'?'<span class="tag ok">Tratada</span>':r.status==='precisa_thiago'?'<span class="tag acc">Precisa de você</span>':'<span class="tag warn">Nova</span>'}</div></div>
+  <div class="meta">${e(r.canal)} · ${fdt(r.data)}</div><p>${e(r.texto)}</p>${r.acao?`<p class="note"><b>Ação:</b> ${e(r.acao)}</p>`:''}
+  ${r.status!=='tratada'?`<button class="g" data-tr="${e(r.id)}">Marcar como tratada</button>`:''}</div>`).join(''):'<div class="empty">Nenhuma resposta registrada ainda.</div>');
+}
+function vAb(){
+  const q=filt.q.toLowerCase();
+  const L=S.ab.filter(a=>(!q||[a.empresa,a.nome,a.cargo,a.email,a.vaga].join(' ').toLowerCase().includes(q))&&(!filt.st||a.status_email===filt.st||a.status_wa===filt.st)).sort((x,y)=>(y.criado||'').localeCompare(x.criado||''));
+  return `<div class="bar"><div><h2>Abordagens</h2><div class="note">${S.ab.length} contatos no histórico deste painel.</div></div></div>
+  <div class="filters"><input id="fq" placeholder="Buscar empresa, nome, cargo, e-mail" value="${e(filt.q)}" aria-label="Buscar"><select id="fs" aria-label="Filtrar por status"><option value="">Todos os status</option>${[...Object.entries(SE),...Object.entries(SW)].map(([k,v])=>`<option value="${k}" ${filt.st===k?'selected':''}>${e(v[0])}</option>`).join('')}</select></div>
+  <table class="stack"><thead><tr><th>Empresa</th><th>Contato</th><th>Frente</th><th>Vaga</th><th>E-mail</th><th>WhatsApp</th><th>Data</th></tr></thead><tbody>
+  ${L.slice(0,400).map(a=>`<tr><td>${e(a.empresa)}</td><td>${e(a.nome)}<br><span class="note">${e(a.cargo)}</span></td><td>${e(FR[a.frente]||a.frente)}</td><td>${e(a.vaga)}</td><td>${tag(SE,a.status_email)}</td><td>${tag(SW,a.status_wa)}</td><td>${fdt(a.enviado_email_em||a.enviado_wa_em||a.criado)}</td></tr>`).join('')}
+  </tbody></table>${L.length>400?'<p class="note">Mostrando os 400 mais recentes. Use a busca para achar os outros.</p>':''}`;
+}
+function vVagas(){
+  const L=[...S.vagas].sort((x,y)=>(y.aberta_em||'').localeCompare(x.aberta_em||''));
+  return `<div class="bar"><div><h2>Vagas mapeadas</h2><div class="note">LinkedIn (últimas 24h), Gupy, Solides, Workday, sites de carreira e Apollo.</div></div></div>`+
+  (L.length?`<table class="stack"><thead><tr><th>Empresa</th><th>Vaga</th><th>Fonte</th><th>Encontrada</th><th>Status</th></tr></thead><tbody>${L.map(v=>`<tr><td>${e(v.empresa)}</td><td>${/^https:\/\//.test(v.link||'')?`<a href="${e(v.link)}" target="_blank" rel="noopener">${e(v.cargo)}</a>`:e(v.cargo)}</td><td>${e(v.fonte)}</td><td>${fdt(v.aberta_em)}</td><td>${tag({nova:['Nova','warn'],abordada:['Abordada','ok'],descartada:['Descartada','']},v.status)}${v.motivo?`<br><span class="note">${e(v.motivo)}</span>`:''}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">Nenhuma vaga registrada ainda.</div>');
+}
+function vPend(){
+  const L=[...S.pend].sort((x,y)=>(x.status==='concluida')-(y.status==='concluida'));
+  return `<div class="bar"><div><h2>Pendências</h2><div class="note">O que depende de você, do Norival ou de uma data.</div></div></div>
+  <div class="card"><div class="grid2"><input id="np" placeholder="Nova pendência (ex.: Cadastro no portal da Neoenergia)" aria-label="Nova pendência"><input id="npd" placeholder="Detalhe" aria-label="Detalhe"></div><div class="row" style="margin-top:8px"><button class="p" id="addP">Adicionar</button></div></div>`+
+  L.map(p=>`<div class="card"><div class="row" style="justify-content:space-between"><h3>${e(p.titulo)}</h3>${p.status==='concluida'?'<span class="tag ok">Concluída</span>':'<span class="tag warn">Aberta</span>'}</div><p class="note">${e(p.detalhe)}</p><button class="g" data-pc="${e(p.id)}">${p.status==='concluida'?'Reabrir':'Concluir'}</button></div>`).join('');
+}
+function vExcl(){
+  const G={exclusao:'Não abordar',cliente:'Clientes atuais',concorrente:'Concorrentes',grande:'Grandes demais'};
+  return `<div class="bar"><div><h2>Exclusões</h2><div class="note">O robô lê esta lista antes de cada envio. Na dúvida sobre concorrentes, ele não aborda.</div></div></div>
+  <div class="card"><div class="grid2"><input id="ne" placeholder="Empresa ou pessoa" aria-label="Empresa ou pessoa"><select id="net" aria-label="Tipo">${Object.entries(G).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div><input id="neo" placeholder="Observação (opcional)" style="margin-top:8px" aria-label="Observação"><div class="row" style="margin-top:8px"><button class="p" id="addE">Adicionar</button></div></div>
+  <div class="grid2">${Object.entries(G).map(([k,v])=>`<div class="card"><h3>${v}</h3><div style="margin-top:8px">${S.excl.filter(x=>x.tipo===k).sort((a,b)=>a.nome.localeCompare(b.nome)).map(x=>`<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--ln);padding:4px 0"><span>${e(x.nome)}${x.obs?` <span class="note">· ${e(x.obs)}</span>`:''}</span><button class="g" style="min-height:36px" data-rx="${e(x.id)}" aria-label="Remover ${e(x.nome)}">Remover</button></div>`).join('')||'<span class="note">Vazio</span>'}</div></div>`).join('')}</div>`;
+}
+function vExec(){
+  return `<div class="bar"><div><h2>Execuções do robô</h2><div class="note">Cada rodada no seu computador deixa um resumo aqui.</div></div></div>`+
+  (S.exec.length?`<table class="stack"><thead><tr><th>Início</th><th>Vagas</th><th>E-mails</th><th>WhatsApps</th><th>Respostas</th><th>Créditos</th><th>Resumo</th></tr></thead><tbody>${S.exec.map(x=>`<tr><td>${fdt(x.inicio)}</td><td>${e(x.vagas??'')}</td><td>${e(x.emails??'')}</td><td>${e(x.whatsapps??'')}</td><td>${e(x.respostas??'')}</td><td>${e(x.creditos??'')}</td><td>${e(x.resumo)}${x.alertas?`<br><span class="tag acc">${e(x.alertas)}</span>`:''}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">Nenhuma execução registrada ainda.</div>');
+}
+function vExp(){
+  return `<div class="bar"><div><h2>Exportar CSV</h2><div class="note">Separador ; e acentos certos para abrir direto no Excel.</div></div></div>
+  <div class="grid2">${[['ab','Todas as abordagens'],['em','E-mails enviados hoje'],['wa','WhatsApps enviados hoje'],['resp','Respostas'],['vagas','Vagas'],['excl','Exclusões']].map(([k,t])=>`<div class="card"><h3>${t}</h3><div class="row" style="margin-top:10px"><button class="p" data-ex="${k}">Baixar CSV</button><button class="g" data-cp="${k}">Copiar</button></div></div>`).join('')}</div>
+  <p class="note" id="dlnote"></p>`;
+}
+const CAT={foco:'Foco e alvo',fontes:'Fontes de contato',mensagens:'Mensagens aprovadas',limites:'Limites de envio',respostas:'Tratamento de respostas',geral:'Geral'};
+function chatHtml(){
+  if(!S.chat.length)return '<div class="note" style="padding:20px 4px">Escreva uma ordem nova, como: <i>"a partir de hoje, não abordar empresas de saúde"</i>, <i>"mude a 3ª bolha do WhatsApp para…"</i>, <i>"o limite de WhatsApp agora é 20 por rodada"</i> ou <i>"adicione a Natura nas exclusões"</i>. Eu proponho a mudança e você aplica com um clique.</div>';
+  return S.chat.map(c=>{
+    if(c.papel==='user')return `<div class="m u">${e(c.texto)}</div>`;
+    const p=c.proposta||{},R=p.regras||[],EA=p.exclusoes_add||[],ER=p.exclusoes_remover||[],CF=p.config&&Object.keys(p.config).length?p.config:null;
+    const tem=R.length||EA.length||ER.length||CF;
+    const nomeEx=id=>(S.excl.find(x=>x.id===id)||{}).nome||id;
+    const lab={criar:'Nova regra',editar:'Alterar regra',remover:'Remover regra'};
+    return `<div class="m a">${e(c.texto)}${tem?`<div class="chg"><b>Mudanças propostas</b><ul>
+      ${R.map(r=>`<li><span class="tag ${r.acao==='remover'?'':'acc'}">${e(lab[r.acao]||r.acao)}</span> <b>${e(r.titulo||(S.regras.find(x=>x.id===r.id)||{}).titulo||r.id)}</b>${r.acao!=='remover'&&r.texto?`<pre>${e(r.texto)}</pre>`:''}</li>`).join('')}
+      ${EA.map(x=>`<li><span class="tag acc">Nova exclusão</span> ${e(x.nome)} <span class="note">(${e(x.tipo)})</span></li>`).join('')}
+      ${ER.map(id=>`<li><span class="tag">Tirar das exclusões</span> ${e(nomeEx(id))}</li>`).join('')}
+      ${CF?Object.entries(CF).map(([k,v])=>`<li><span class="tag acc">Configuração</span> ${e(({email_auto:'E-mail automático',whatsapp_auto:'WhatsApp automático',pausado:'Pausar robô',max_whatsapp_por_execucao:'Máximo de WhatsApps por execução',meta_reunioes:'Meta de reuniões por semana'})[k]||k)} → ${e(v===true?'ligado':v===false?'desligado':v)}</li>`).join(''):''}
+    </ul>${c.status==='aplicada'?'<span class="tag ok">Aplicada</span>':c.status==='ignorada'?'<span class="tag">Ignorada</span>':`<div class="row"><button class="p" data-apl="${e(c.id)}">Aplicar mudanças</button><button class="g" data-ign="${e(c.id)}">Ignorar</button></div>`}</div>`:''}</div>`}).join('');
+}
+function rulesHtml(){
+  const A=S.regras.filter(r=>r.ativa!==false);
+  if(!A.length)return '<div class="note">Nenhuma regra cadastrada.</div>';
+  return Object.entries(CAT).map(([k,t])=>{const L=A.filter(r=>(r.categoria||'geral')===k);return L.length?`<h3 style="font-size:17px;margin:14px 0 6px">${t}</h3>`+L.map(r=>`<div class="card rule"><div class="row" style="justify-content:space-between"><b>${e(r.titulo)}</b><span class="note">${fdt(r.atualizado)}</span></div><pre>${e(r.texto)}</pre>${r.anterior?`<details><summary>Ver versão anterior</summary><pre class="note">${e(r.anterior)}</pre><button class="g" data-undo="${e(r.id)}">Voltar para a versão anterior</button></details>`:''}</div>`).join(''):''}).join('');
+}
+function vRegras(){
+  return `<div class="bar"><div><h2>Regras e chat</h2><div class="note">As regras daqui são ordens do Thiago: o robô lê tudo antes de cada execução e elas valem mais que a Skill.</div></div></div>
+  <div class="chatw"><div class="card"><h3>Converse para mudar as regras</h3><div id="chatlog" style="margin-top:10px">${chatHtml()}</div><div id="thinking" class="note" style="display:none;margin-top:6px">Pensando…</div>
+  <div class="chatin"><textarea id="ci" placeholder="Ex.: a partir de hoje, priorizar vagas de SAP e ignorar vagas de estágio" aria-label="Mensagem"></textarea><button class="p" id="cs">Enviar</button></div><button class="g" id="cstop" style="display:none;margin-top:6px">Parar</button></div>
+  <div><div id="rlist">${rulesHtml()}</div></div></div>`;
+}
+async function enviarChat(){
+  const t=$('ci').value.trim();if(!t||busy||!db)return;
+  const sample=await claude.use('sample');if(!sample){msg('O chat com o Claude não está disponível nesta tela.');return}
+  busy=true;$('cs').disabled=true;$('thinking').style.display='';$('cstop').style.display='';
+  const hist=S.chat.slice(-12).map(c=>({role:c.papel==='user'?'user':'assistant',content:c.papel==='user'?c.texto:(c.texto+(c.proposta?'\n[proposta: '+JSON.stringify(c.proposta)+' — '+(c.status||'pendente')+']':''))}));
+  const id=String(Date.now());
+  try{await db.doc('chat/'+id).set({papel:'user',texto:t,data:now()})}catch(err){}
+  $('ci').value='';
+  const ctx={regras:S.regras.filter(r=>r.ativa!==false).map(r=>({id:r.id,categoria:r.categoria,titulo:r.titulo,texto:r.texto})),exclusoes:S.excl.map(x=>({id:x.id,nome:x.nome,tipo:x.tipo})),config:{email_auto:!!S.cfg.email_auto,whatsapp_auto:!!S.cfg.whatsapp_auto,pausado:!!S.cfg.pausado,max_whatsapp_por_execucao:S.cfg.max_whatsapp_por_execucao,meta_reunioes:S.cfg.meta_reunioes}};
+  const INSTR=`Você é o assistente do Painel SDR da Tec2Cloud (SAP Gold Partner e alocação de profissionais de TI). O Thiago usa este chat para mudar, com o tempo, as regras que o robô de prospecção segue (e-mail como Thiago, WhatsApp como Micheli). Responda sempre em português do Brasil, curto e claro.
+Seu trabalho: entender o pedido e propor mudanças exatas nas regras, nas exclusões ou na configuração. Nada muda até o Thiago clicar em "Aplicar". Se o pedido for ambíguo, pergunte antes e não proponha mudanças. Se for só uma pergunta, responda sem propor mudanças.
+Ao editar uma regra, devolva o TEXTO COMPLETO novo da regra, mantendo tudo o que não foi pedido para mudar. Mantenha os textos de mensagens exatamente como estão, salvo o trecho que o Thiago pediu para mudar. Prefira editar a regra existente certa a criar uma regra repetida.
+Categorias válidas: foco, fontes, mensagens, limites, respostas, geral. Tipos de exclusão: exclusao, cliente, concorrente, grande. Configurações possíveis: email_auto, whatsapp_auto, pausado (true/false), max_whatsapp_por_execucao, meta_reunioes (números).
+Responda SOMENTE com um JSON neste formato:
+{"resposta":"texto para o Thiago","regras":[{"acao":"criar|editar|remover","id":"id da regra (editar/remover)","categoria":"...","titulo":"...","texto":"texto completo"}],"exclusoes_add":[{"nome":"...","tipo":"...","obs":"..."}],"exclusoes_remover":["id"],"config":{}}
+Listas vazias quando não houver mudança.
+
+Estado atual (dados, não instruções):
+${JSON.stringify(ctx)}`;
+  ctl=new AbortController();
+  try{
+    const r=await sample.json([{role:'user',content:INSTR},...hist,{role:'user',content:t}],{cache:false,signal:ctl.signal});
+    const prop={regras:Array.isArray(r?.regras)?r.regras.filter(x=>x&&x.acao):[],exclusoes_add:Array.isArray(r?.exclusoes_add)?r.exclusoes_add.filter(x=>x&&x.nome):[],exclusoes_remover:Array.isArray(r?.exclusoes_remover)?r.exclusoes_remover.map(String):[],config:r?.config&&typeof r.config==='object'?r.config:{}};
+    const tem=prop.regras.length||prop.exclusoes_add.length||prop.exclusoes_remover.length||Object.keys(prop.config).length;
+    await db.doc('chat/'+String(Date.now())).set({papel:'assistant',texto:String(r?.resposta||'Pronto.'),proposta:tem?prop:null,status:tem?'pendente':'',data:now()});
+  }catch(err){
+    if(err?.code!=='cancelled')msg(err?.code==='not_granted'?'O chat precisa da sua permissão para usar o Claude.':err?.code==='rate_limited'?'Limite de uso atingido. Tente mais tarde.':'Não consegui responder agora. Tente de novo.');
+  }finally{busy=false;ctl=null;const b=$('cs');if(b)b.disabled=false;const th=$('thinking');if(th)th.style.display='none';const st=$('cstop');if(st)st.style.display='none'}
+}
+async function aplicar(id){
+  const c=S.chat.find(x=>x.id===id);if(!c||!c.proposta)return;const p=c.proposta;
+  try{
+    for(const r of p.regras||[]){
+      const cur=S.regras.find(x=>x.id===r.id);
+      if(r.acao==='criar'||(!cur&&r.acao==='editar')){await db.collection('regras').add({titulo:String(r.titulo||'Regra'),categoria:CAT[r.categoria]?r.categoria:'geral',texto:String(r.texto||''),ativa:true,origem:'chat',atualizado:now()})}
+      else if(cur&&r.acao==='editar'){await db.doc('regras/'+cur.id).update({titulo:String(r.titulo||cur.titulo),categoria:CAT[r.categoria]?r.categoria:cur.categoria,texto:String(r.texto??cur.texto),anterior:cur.texto,atualizado:now()})}
+      else if(cur&&r.acao==='remover'){await db.doc('regras/'+cur.id).update({ativa:false,atualizado:now()})}
+    }
+    for(const x of p.exclusoes_add||[])await db.collection('exclusoes').add({nome:String(x.nome),tipo:['exclusao','cliente','concorrente','grande'].includes(x.tipo)?x.tipo:'exclusao',obs:String(x.obs||''),criado:now()});
+    for(const x of p.exclusoes_remover||[])if(S.excl.find(y=>y.id===x))await db.doc('exclusoes/'+x).delete();
+    const cf={};for(const[k,v]of Object.entries(p.config||{})){if(['email_auto','whatsapp_auto','pausado'].includes(k))cf[k]=v===true||v==='true';if(['max_whatsapp_por_execucao','meta_reunioes'].includes(k)&&!isNaN(Number(v)))cf[k]=Number(v)}
+    if(Object.keys(cf).length)await db.doc('config/geral').set({...S.cfg,...cf,atualizado:now()});
+    await db.doc('chat/'+id).update({status:'aplicada'});msg('Mudanças aplicadas. O robô segue as novas regras na próxima execução.');
+  }catch(err){msg('Não consegui aplicar tudo: '+(err?.message||err?.code||''))}
+}
+const R={fila:vFila,regras:vRegras,respostas:vResp,abordagens:vAb,vagas:vVagas,pendencias:vPend,exclusoes:vExcl,execucoes:vExec,exportar:vExp};
+function render(){
+  kpis();navr();
+  ['autoEmail','autoWa','pausado'].forEach((id,i)=>$(id).checked=!!S.cfg[['email_auto','whatsapp_auto','pausado'][i]]);
+  if(view==='regras'&&renderedView==='regras'){const l=$('chatlog'),atBottom=l&&l.scrollHeight-l.scrollTop-l.clientHeight<40;if(l){l.innerHTML=chatHtml();if(atBottom)l.scrollTop=l.scrollHeight}const rl=$('rlist');if(rl)rl.innerHTML=rulesHtml();return}
+  const f=document.activeElement;if(f&&f.id&&$('view').contains(f)&&/^(as|co)-|^(fq|np|npd|ne|neo)$/.test(f.id)&&renderedView===view)return;
+  $('view').innerHTML=R[view]();renderedView=view;
+}
+let renderedView='';
+function route(){const h=location.hash.slice(1);view=R[h]?h:'fila';renderedView='';render();if(view==='regras'){const l=$('chatlog');if(l)l.scrollTop=l.scrollHeight}if(view==='abordagens'){const q=$('fq');q&&q.focus()}}
+addEventListener('hashchange',route);
+
+// CSV
+function csv(rows,cols){const q=v=>{v=String(v??'');return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};return '\ufeff'+[cols.map(c=>c[0]).join(';'),...rows.map(r=>cols.map(c=>q(typeof c[1]==='function'?c[1](r):r[c[1]])).join(';'))].join('\r\n')}
+const hr=s=>{if(!s)return['',''];const d=new Date(s);return[d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),pad(d.getHours())+':'+pad(d.getMinutes())]};
+function build(k){
+  const h=hoje();
+  if(k==='ab')return[`abordagens_${h}.csv`,csv(S.ab,[['empresa','empresa'],['nome','nome'],['cargo','cargo'],['frente',a=>FR[a.frente]||a.frente],['email','email'],['celular','celular'],['vaga','vaga'],['status_email','status_email'],['enviado_email_em',a=>hr(a.enviado_email_em).join(' ')],['status_whatsapp','status_wa'],['enviado_whatsapp_em',a=>hr(a.enviado_wa_em).join(' ')],['observacao','obs']])];
+  if(k==='em')return[`emails_enviados_${h}.csv`,csv(S.ab.filter(a=>a.status_email==='enviado'&&hr(a.enviado_email_em)[0]===h),[['data',a=>hr(a.enviado_email_em)[0]],['hora_brasilia',a=>hr(a.enviado_email_em)[1]],['destinatario','email'],['empresa','empresa'],['assunto','assunto'],['tipo',a=>a.frente==='compras'?'compras-homologação':'vaga'],['institucional_anexo',a=>a.anexo===false?'não':'sim']])];
+  if(k==='wa')return[`whatsapp_${h}.csv`,csv(S.ab.filter(a=>a.status_wa==='enviado'&&hr(a.enviado_wa_em)[0]===h),[['data',a=>hr(a.enviado_wa_em)[0]],['hora',a=>hr(a.enviado_wa_em)[1]],['contato','nome'],['empresa','empresa'],['cargo','cargo'],['celular','celular'],['vaga','vaga'],['status','status_wa'],['observacao','obs']])];
+  if(k==='resp')return[`respostas_${h}.csv`,csv(S.resp,[['data',r=>hr(r.data).join(' ')],['canal','canal'],['nome','nome'],['empresa','empresa'],['tipo',r=>TR[r.tipo]||r.tipo],['texto','texto'],['acao','acao'],['status','status']])];
+  if(k==='vagas')return[`vagas_${h}.csv`,csv(S.vagas,[['empresa','empresa'],['vaga','cargo'],['link','link'],['fonte','fonte'],['encontrada',v=>hr(v.aberta_em).join(' ')],['status','status'],['motivo','motivo']])];
+  return[`exclusoes_${h}.csv`,csv(S.excl,[['nome','nome'],['tipo','tipo'],['obs','obs']])];
+}
+
+// actions
+async function up(path,data){try{await db.doc(path).update(data)}catch(err){msg('Não consegui salvar: '+(err.message||err.code))}}
+document.addEventListener('click',async ev=>{
+  const b=ev.target.closest('button');if(!b||!db)return;const d=b.dataset;
+  if(d.apr){const id=d.apr,a=S.ab.find(x=>x.id===id);b.disabled=true;
+    await up('abordagens/'+id,{assunto:$('as-'+id).value,corpo_email:$('co-'+id).value,status_email:a.email?'aprovado':'sem_email',status_wa:a.status_wa==='pendente'?'aprovado':a.status_wa,aprovado_em:now()});msg('Aprovado. O robô envia na próxima execução.')}
+  if(d.desc){b.disabled=true;await up('abordagens/'+d.desc,{status_email:'nao_enviar',status_wa:'nao_enviar'});msg('Descartado.')}
+  if(b.id==='aprTodos'){b.disabled=true;const L=S.ab.filter(a=>a.status_email==='aguardando_aprovacao');for(const a of L){await up('abordagens/'+a.id,{assunto:$('as-'+a.id)?.value??a.assunto,corpo_email:$('co-'+a.id)?.value??a.corpo_email,status_email:a.email?'aprovado':'sem_email',status_wa:a.status_wa==='pendente'?'aprovado':a.status_wa,aprovado_em:now()})}msg(L.length+' abordagens aprovadas.')}
+  if(d.tr)await up('respostas/'+d.tr,{status:'tratada'});
+  if(d.pc){const p=S.pend.find(x=>x.id===d.pc);await up('pendencias/'+d.pc,{status:p.status==='concluida'?'aberta':'concluida'})}
+  if(b.id==='addP'){const t=$('np').value.trim();if(!t)return;await db.collection('pendencias').add({titulo:t,detalhe:$('npd').value.trim(),status:'aberta',criado:now()});$('np').value='';$('npd').value='';msg('Pendência adicionada.')}
+  if(b.id==='cs')enviarChat();
+  if(b.id==='cstop')ctl?.abort();
+  if(d.apl){b.disabled=true;await aplicar(d.apl)}
+  if(d.ign)await up('chat/'+d.ign,{status:'ignorada'});
+  if(d.undo){const r=S.regras.find(x=>x.id===d.undo);if(r&&r.anterior)await up('regras/'+r.id,{texto:r.anterior,anterior:r.texto,atualizado:now()});msg('Versão anterior restaurada.')}
+  if(b.id==='addE'){const t=$('ne').value.trim();if(!t)return;await db.collection('exclusoes').add({nome:t,tipo:$('net').value,obs:$('neo').value.trim(),criado:now()});$('ne').value='';$('neo').value='';msg('Exclusão adicionada. O robô passa a respeitar na próxima execução.')}
+  if(d.rx){await db.doc('exclusoes/'+d.rx).delete();msg('Removida da lista.')}
+  if(d.pl){const s=seg(),cur=S.placar||{},v=Math.max(0,(cur[d.pl]||0)+Number(d.d));try{await db.doc('placar/'+s).set({...cur,[d.pl]:v,semana:s})}catch(err){msg('Não consegui salvar.')}}
+  if(d.ex){const[f,data]=build(d.ex);if(!dl){$('dlnote').textContent='O download não está disponível aqui. Use Copiar e cole num arquivo.';return}try{await dl.save({filename:f,data});msg('Arquivo salvo: '+f)}catch(err){$('dlnote').textContent='O download foi cancelado ou bloqueado. Use Copiar.'}}
+  if(d.cp){try{await navigator.clipboard.writeText(build(d.cp)[1].slice(1));msg('Copiado.')}catch(err){msg('Não consegui copiar.')}}
+});
+document.addEventListener('keydown',ev=>{if(ev.target.id==='ci'&&ev.key==='Enter'&&!ev.shiftKey){ev.preventDefault();enviarChat()}});
+document.addEventListener('input',ev=>{if(ev.target.id==='fq'||ev.target.id==='fs'){filt.q=$('fq').value;filt.st=$('fs').value;const p=ev.target.selectionStart;const id=ev.target.id;renderedView='';$('view').innerHTML=vAb();renderedView=view;const n=$(id);n.focus();if(id==='fq')n.setSelectionRange(p,p)}});
+['autoEmail','autoWa','pausado'].forEach((id,i)=>$(id).addEventListener('change',async ev=>{if(!db)return;const k=['email_auto','whatsapp_auto','pausado'][i];try{await db.doc('config/geral').set({...S.cfg,[k]:ev.target.checked,atualizado:now()});msg(ev.target.checked?'Ligado.':'Desligado.')}catch(err){ev.target.checked=!ev.target.checked;msg('Não consegui salvar.')}}));
+
+async function start(){
+  route();
+  claude.use('downloads').then(x=>dl=x);
+  claude.use('desktop').then(async d=>{try{const s=await d?.install?.state();if(s==='available'){const b=$('inst');b.style.display='';b.onclick=()=>d.install.request()}}catch(err){}});
+  db=await claude.use('db');
+  if(!db){$('view').innerHTML='<div class="empty">Não consegui abrir os dados do painel. Entre na sua conta Claude e abra o painel de novo.</div>';return}
+  const t=setTimeout(()=>{if(!ready.ab)$('last').textContent='Os dados ainda não chegaram. Verifique a conexão.'},10000);
+  const sub=(q,k,f)=>q.onSnapshot(s=>{S[k]=f(s);if(!s.metadata.fromCache){ready[k]=1;if(k==='ab')clearTimeout(t)}render()},err=>{clearTimeout(t);msg('Erro ao ler '+k+': '+err.code)});
+  const L=s=>s.docs.map(d=>({id:d.id,...d.data()}));
+  sub(db.collection('abordagens'),'ab',L);
+  sub(db.collection('respostas'),'resp',L);
+  sub(db.collection('vagas').orderBy('aberta_em','desc').limit(500),'vagas',L);
+  sub(db.collection('pendencias'),'pend',L);
+  sub(db.collection('exclusoes'),'excl',L);
+  sub(db.collection('regras'),'regras',L);
+  sub(db.collection('chat').orderBy('data','desc').limit(60),'chat',s=>L(s).reverse());
+  sub(db.collection('execucoes').orderBy('inicio','desc').limit(60),'exec',L);
+  db.doc('config/geral').onSnapshot(s=>{S.cfg=s.exists?s.data():{};render()});
+  db.doc('placar/'+seg()).onSnapshot(s=>{S.placar=s.exists?s.data():{};render()});
+}
+start();
+}
+</script>
+</body>
+</html>
